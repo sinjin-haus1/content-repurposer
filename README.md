@@ -10,8 +10,8 @@ A tool that transforms long-form content into platform-specific social media pos
 - [x] Character count validation per platform
 - [x] Preview mode for each platform
 - [x] Export/copy individual posts
-- [ ] Hashtag suggestions
-- [ ] Batch processing multiple URLs
+- [x] Hashtag suggestions
+- [x] Batch processing multiple URLs
 - [ ] Character count validation per platform
 - [ ] Hashtag suggestions
 - [ ] Preview mode for each platform
