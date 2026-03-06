@@ -1,26 +1,34 @@
 'use client';
 
 import { useState } from 'react';
-import { Container, Typography, Box, Button, CircularProgress } from '@mui/material';
+import { Container, Typography, Box, Button, CircularProgress, Tab, Tabs } from '@mui/material';
 import ContentInput from './components/ContentInput';
+import BatchInput from './components/BatchInput';
 import PostDisplay from './components/PostDisplay';
 
 interface PlatformPosts {
-  twitter?: string;
-  linkedin?: string;
-  instagram?: string;
+  twitter?: { post: string; hashtags?: string[] };
+  linkedin?: { post: string; hashtags?: string[] };
+  instagram?: { post: string; hashtags?: string[] };
+}
+
+interface BatchResult {
+  url: string;
+  success: boolean;
+  content?: string;
+  error?: string;
 }
 
 export default function Home() {
+  const [tab, setTab] = useState(0);
   const [content, setContent] = useState('');
   const [posts, setPosts] = useState<PlatformPosts | null>(null);
   const [loading, setLoading] = useState(false);
+  const [batchResults, setBatchResults] = useState<BatchResult[]>([]);
 
   const handleContentSubmit = async (inputContent: string, type: string) => {
     setContent(inputContent);
     setPosts(null);
-    
-    // Auto-generate posts after content is received
     setLoading(true);
     try {
       const response = await fetch('/api/generate', {
@@ -37,6 +45,26 @@ export default function Home() {
       }
     } catch (error) {
       console.error('Generation failed:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleBatchProcess = async (urls: string[]) => {
+    setLoading(true);
+    setBatchResults([]);
+    try {
+      const response = await fetch('/api/batch-scrape', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ urls }),
+      });
+      const data = await response.json();
+      if (data.results) {
+        setBatchResults(data.results);
+      }
+    } catch (error) {
+      console.error('Batch processing failed:', error);
     } finally {
       setLoading(false);
     }
@@ -76,7 +104,29 @@ export default function Home() {
         </Typography>
       </Box>
 
-      <ContentInput onContentSubmit={handleContentSubmit} />
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} centered sx={{ mb: 3 }}>
+        <Tab label="Single Content" />
+        <Tab label="Batch URLs" />
+      </Tabs>
+
+      {tab === 0 && (
+        <ContentInput onContentSubmit={handleContentSubmit} />
+      )}
+
+      {tab === 1 && (
+        <BatchInput onProcessBatch={handleBatchProcess} processing={loading} />
+      )}
+
+      {batchResults.length > 0 && (
+        <Box sx={{ mb: 3 }}>
+          <Typography variant="h6">Batch Results</Typography>
+          {batchResults.map((result, i) => (
+            <Typography key={i} color={result.success ? 'success' : 'error'}>
+              {result.url}: {result.success ? '✓' : result.error}
+            </Typography>
+          ))}
+        </Box>
+      )}
 
       {loading && (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
