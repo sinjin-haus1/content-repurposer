@@ -5,10 +5,15 @@ import { Paper, Typography, Box, Chip, IconButton, TextField, Button } from '@mu
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CheckIcon from '@mui/icons-material/Check';
 
+interface PlatformPost {
+  post: string;
+  hashtags?: string[];
+}
+
 interface PlatformPosts {
-  twitter?: string;
-  linkedin?: string;
-  instagram?: string;
+  twitter?: PlatformPost | string;
+  linkedin?: PlatformPost | string;
+  instagram?: PlatformPost | string;
 }
 
 interface PostDisplayProps {
@@ -20,6 +25,18 @@ const platformConfig = {
   linkedin: { label: 'LinkedIn', color: '#0077B5', maxLength: 3000 },
   instagram: { label: 'Instagram', color: '#E4405F', maxLength: 2200 },
 };
+
+function getPostText(post: PlatformPost | string | undefined): string {
+  if (!post) return '';
+  if (typeof post === 'string') return post;
+  return post.post || '';
+}
+
+function getHashtags(post: PlatformPost | string | undefined): string[] {
+  if (!post) return [];
+  if (typeof post === 'string') return [];
+  return post.hashtags || [];
+}
 
 export default function PostDisplay({ posts }: PostDisplayProps) {
   const [copied, setCopied] = useState<string | null>(null);
@@ -40,7 +57,9 @@ export default function PostDisplay({ posts }: PostDisplayProps) {
         Generated Posts
       </Typography>
 
-      {Object.entries(posts).map(([platform, text]) => {
+      {Object.entries(posts).map(([platform, post]) => {
+        const text = getPostText(post);
+        const hashtags = getHashtags(post);
         const config = platformConfig[platform as keyof typeof platformConfig];
         const isOverLimit = config && text.length > config.maxLength;
         
@@ -73,6 +92,19 @@ export default function PostDisplay({ posts }: PostDisplayProps) {
               size="small"
               sx={{ mb: 1 }}
             />
+            
+            {hashtags.length > 0 && (
+              <Box sx={{ mb: 1 }}>
+                {hashtags.map((tag) => (
+                  <Chip 
+                    key={tag} 
+                    label={`#${tag}`} 
+                    size="small" 
+                    sx={{ mr: 0.5, mb: 0.5 }} 
+                  />
+                ))}
+              </Box>
+            )}
             
             <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
               <IconButton 

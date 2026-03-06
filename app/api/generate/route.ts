@@ -27,9 +27,9 @@ For each platform:
 
 Respond in JSON format:
 {
-  "twitter": "Your Twitter post here",
-  "linkedin": "Your LinkedIn post here", 
-  "instagram": "Your Instagram post here"
+  "twitter": {"post": "Your Twitter post here", "hashtags": ["hashtag1", "hashtag2"]},
+  "linkedin": {"post": "Your LinkedIn post here", "hashtags": ["hashtag1", "hashtag2"]}, 
+  "instagram": {"post": "Your Instagram post here", "hashtags": ["hashtag1", "hashtag2"]}
 }
 
 Only include the JSON, no other text.`;

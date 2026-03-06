@@ -5,8 +5,13 @@ A tool that transforms long-form content into platform-specific social media pos
 ## Features
 
 - [x] Input long-form content (URL via scrapler or direct text)
-- [ ] AI-powered content extraction and summarization
-- [ ] Generate platform-specific posts (Twitter/X, LinkedIn, Instagram)
+- [x] AI-powered content extraction and summarization
+- [x] Generate platform-specific posts (Twitter/X, LinkedIn, Instagram)
+- [x] Character count validation per platform
+- [x] Preview mode for each platform
+- [x] Export/copy individual posts
+- [ ] Hashtag suggestions
+- [ ] Batch processing multiple URLs
 - [ ] Character count validation per platform
 - [ ] Hashtag suggestions
 - [ ] Preview mode for each platform
